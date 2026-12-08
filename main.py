@@ -34,6 +34,14 @@ def main() -> None:
         raise SystemExit("call must be one or two sentences")
     if "$50,000" not in text or "$45,000" not in text:
         raise SystemExit("call must name its target and invalidation")
+    # A sharp call is a commitment: it must end on a full stop and
+    # carry no hedging, so a softened edit fails loudly instead of
+    # shipping a call the judge can read as a guess.
+    if not text.endswith("."):
+        raise SystemExit("call must end with a full stop")
+    hedges = ("maybe", "could", "possibly", "might", "perhaps")
+    if any(h in text.lower() for h in hedges):
+        raise SystemExit("call must not hedge")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
